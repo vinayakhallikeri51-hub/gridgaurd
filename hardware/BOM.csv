@@ -1,0 +1,11 @@
+component,quantity,specs,unit_cost_inr,line_cost_inr,purpose
+ESP32-WROOM-32,1,Wi-Fi + BLE dual-core MCU (3.3V logic; I2C GPIO 21/22; UART2 GPIO 16/17; Relay GPIO 25/26/27; Button GPIO 33),380,380,Main edge controller for telemetry and <250 ms load shedding
+ADS1115 16-bit I2C ADC,1,16-bit 4-ch I2C ADC at 0x48 (3.3V-safe; A0-A2 CTs; A3 pot),180,180,High-resolution current sensing for 3 branch channels and threshold pot
+PZEM-004T v3.0,1,AC energy meter on UART2 GPIO 16/17 with 1k/2k voltage divider,550,550,Primary 230V AC mains voltage/current/power/energy metering
+ZMCT103C 5A Micro-CT,3,5A/5mA isolated micro current transformers to ADS1115 A0-A2,80,240,Galvanically isolated per-branch AC current measurement
+4-Channel Opto-Isolated Relay Module,1,5V coil with separate JD-VCC domain and 3.3V opto input on GPIO 25/26/27,220,220,Isolated 230V AC load switching and automated shedding
+0.96-inch I2C SSD1306 OLED,1,128x64 monochrome OLED at 0x3C on GPIO 21/22,180,180,Local real-time display of power metrics and relay states
+Power & Protection Bundle,1,5A fuse + 275V MOV + Hi-Link 5V isolated SMPS + 3.3V LDO,200,200,Mains surge/overcurrent protection and isolated dual-rail DC power
+10k Potentiometer,1,10k Ohm linear rotary pot connected to ADS1115 A3 (3.3V-safe),0,0,Manual overload threshold adjustment (lab stock)
+Override Pushbutton,1,Momentary tactile switch on GPIO 33 (INPUT_PULLUP),0,0,Manual load-shedding override and reset input (lab stock)
+1k/2k Voltage Divider Resistors,1,1k Ohm + 2k Ohm resistor pair for PZEM-004T TX to ESP32 RX (5V to 3.3V),0,0,Logic level shifting on UART2 RX GPIO 16 (lab stock)
