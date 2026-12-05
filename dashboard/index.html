@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GridGuard | CircuitX CX01 — Team EQUIVOLT</title>
+<style>
+:root{--bg:#0b111e;--card:#121b2e;--border:#1e2d4a;--text:#e6edf7;--muted:#8fa3c4;--accent:#38bdf8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px}
+.wrap{max-width:1100px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.brand h1{font-size:1.5rem;letter-spacing:.3px}
+.brand p{color:var(--muted);font-size:.88rem;margin-top:4px}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.4px}
+.badge.live{background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.4)}
+.badge.demo{background:rgba(245,158,11,.15);color:var(--amber);border:1px solid rgba(245,158,11,.4)}
+button{background:var(--card);color:var(--text);border:1px solid var(--border);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:.82rem;font-weight:600}
+button:hover{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.label{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.6px}
+.val{font-size:1.9rem;font-weight:700;margin-top:8px;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:.8rem;margin-top:6px}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.ch-head{display:flex;justify-content:space-between;align-items:center}
+.pill{padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:700}
+.pill.on{background:rgba(34,197,94,.16);color:var(--green);border:1px solid rgba(34,197,94,.4)}
+.pill.off{background:rgba(239,68,68,.16);color:var(--red);border:1px solid rgba(239,68,68,.4)}
+footer{margin-top:20px;color:var(--muted);font-size:.78rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+  </head>
+  <body>
+<div class="wrap">
+<header>
+<div class="brand">
+<h1>GridGuard — CircuitX CX01</h1>
+<p>Team EQUIVOLT · KLE Technological University</p>
+</div>
+<div class="controls">
+<span id="srcBadge" class="badge live">CONNECTING...</span>
+<button id="toggleDemo" type="button">Force Demo Replay</button>
+</div>
+</header>
+<section class="grid">
+<div class="card"><div class="label">Voltage</div><div id="voltage" class="val">-- V</div><div id="solar" class="sub">Solar: -- V</div></div>
+<div class="card"><div class="label">Total Power</div><div id="totalW" class="val">-- W</div><div id="modeTxt" class="sub">Mode: --</div></div>
+<div class="card"><div class="label">INR Saved</div><div id="inr" class="val">₹ --</div><div id="whTxt" class="sub">Energy Saved: -- Wh</div></div>
+<div class="card"><div class="label">CO2 Avoided</div><div id="co2" class="val">-- g</div><div id="co2Kg" class="sub">0.82 kg CO2 / kWh factor</div></div>
+</section>
+<section class="ch-grid">
+<div class="card"><div class="ch-head"><span class="label">Channel 1</span><span id="ch1Pill" class="pill off">OFF</span></div><div id="ch1W" class="val">-- W</div></div>
+<div class="card"><div class="ch-head"><span class="label">Channel 2</span><span id="ch2Pill" class="pill off">OFF</span></div><div id="ch2W" class="val">-- W</div></div>
+<div class="card"><div class="ch-head"><span class="label">Channel 3</span><span id="ch3Pill" class="pill off">OFF</span></div><div id="ch3W" class="val">-- W</div></div>
+</section>
+<footer>
+<span id="tripTxt">Trip Latency: -- ms</span>
+<span id="updTxt">Last Update: --</span>
+</footer>
+</div>
+<script>
+const demoFrames=[
+{mode:"SOLAR_ASSIST",voltage_v:231.4,total_w:420,solar_v:18.6,ch1_on:true,ch1_w:180,ch2_on:true,ch2_w:150,ch3_on:true,ch3_w:90,trip_ms:12,saved_wh:145.2,saved_inr:1.16},
+{mode:"PEAK_LOAD",voltage_v:229.8,total_w:685,solar_v:18.2,ch1_on:true,ch1_w:260,ch2_on:true,ch2_w:245,ch3_on:true,ch3_w:180,trip_ms:12,saved_wh:148.9,saved_inr:1.19},
+{mode:"SHED_CH3",voltage_v:230.5,total_w:505,solar_v:17.9,ch1_on:true,ch1_w:260,ch2_on:true,ch2_w:245,ch3_on:false,ch3_w:0,trip_ms:9,saved_wh:156.4,saved_inr:1.25},
+{mode:"SHED_CH2_CH3",voltage_v:232.1,total_w:255,solar_v:18.4,ch1_on:true,ch1_w:255,ch2_on:false,ch2_w:0,ch3_on:false,ch3_w:0,trip_ms:8,saved_wh:168.0,saved_inr:1.34},
+{mode:"RECOVERY",voltage_v:231.0,total_w:390,solar_v:18.8,ch1_on:true,ch1_w:210,ch2_on:true,ch2_w:180,ch3_on:false,ch3_w:0,trip_ms:10,saved_wh:172.5,saved_inr:1.38}
+];
+let forceDemo=false,demoIdx=0;
+const el=id=>document.getElementById(id);
+const setCh=(n,on,w)=>{const p=el("ch"+n+"Pill");p.textContent=on?"ON":"OFF";p.className="pill "+(on?"on":"off");el("ch"+n+"W").textContent=Number(w||0).toFixed(1)+" W";};
+function render(d,isDemo){
+const b=el("srcBadge");
+b.textContent=isDemo?"OFFLINE DEMO REPLAY":"LIVE /api/status";
+b.className="badge "+(isDemo?"demo":"live");
+el("voltage").textContent=Number(d.voltage_v||0).toFixed(1)+" V";
+el("solar").textContent="Solar: "+Number(d.solar_v||0).toFixed(1)+" V";
+el("totalW").textContent=Number(d.total_w||0).toFixed(1)+" W";
+el("modeTxt").textContent="Mode: "+(d.mode||"NORMAL");
+const wh=Number(d.saved_wh||0);
+el("inr").textContent="₹ "+Number(d.saved_inr||0).toFixed(2);
+el("whTxt").textContent="Energy Saved: "+wh.toFixed(1)+" Wh";
+const co2g=d.co2_g!=null?Number(d.co2_g):wh*0.82;
+el("co2").textContent=co2g.toFixed(1)+" g";
+el("co2Kg").textContent=(co2g/1000).toFixed(3)+" kg CO2 avoided";
+setCh(1,d.ch1_on,d.ch1_w);setCh(2,d.ch2_on,d.ch2_w);setCh(3,d.ch3_on,d.ch3_w);
+el("tripTxt").textContent="Trip Latency: "+(d.trip_ms??"--")+" ms";
+el("updTxt").textContent="Last Update: "+new Date().toLocaleTimeString();
+}
+el("toggleDemo").addEventListener("click",()=>{forceDemo=!forceDemo;el("toggleDemo").textContent=forceDemo?"Switch to Live Poll":"Force Demo Replay";tick();});
+async function tick(){
+if(forceDemo){render(demoFrames[demoIdx],true);demoIdx=(demoIdx+1)%demoFrames.length;return;}
+try{
+const c=new AbortController(),t=setTimeout(()=>c.abort(),850);
+const r=await fetch("/api/status",{cache:"no-store",signal:c.signal});
+clearTimeout(t);
+if(!r.ok)throw new Error("HTTP "+r.status);
+render(await r.json(),false);
+}catch(e){
+render(demoFrames[demoIdx],true);
+demoIdx=(demoIdx+1)%demoFrames.length;
+}
+}
+tick();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
